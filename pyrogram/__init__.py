@@ -20,4 +20,5 @@ __copyright__ = "Copyright (C) 2017 Dan Tès <https://github.com/delivrance>"
 __license__ = "GNU Lesser General Public License v3 or later (LGPLv3+)"
 __version__ = "0.1.2"
 
+from .client import ChatAction
 from .client import Client
