@@ -17,12 +17,6 @@
 # along with Pyrogram.  If not, see <http://www.gnu.org/licenses/>.
 
 from .callback_query import CallbackQuery
-from .chat import Chat
-from .chat_member import ChatMember
-from .chat_members import ChatMembers
-from .chat_photo import ChatPhoto
-from .dialog import Dialog
-from .dialogs import Dialogs
 from .input_media import (
     InputMediaAudio, InputPhoneContact, InputMediaVideo, InputMediaPhoto,
     InputMediaDocument, InputMediaAnimation
@@ -39,4 +33,7 @@ from .reply_markup import (
     KeyboardButton, ReplyKeyboardMarkup, ReplyKeyboardRemove
 )
 from .update import Update
-from .user import User
+from .user_and_chats import (
+    Chat, ChatMember, ChatMembers, ChatPhoto,
+    Dialog, Dialogs, User
+)
