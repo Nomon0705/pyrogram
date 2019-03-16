@@ -20,17 +20,24 @@ from typing import Union
 
 from pyrogram.api import functions, types
 from ...ext import BaseClient
+from ...types.user_and_chats import Chat
 
 
 class RestrictChatMember(BaseClient):
-    async def restrict_chat_member(self,
-                                   chat_id: Union[int, str],
-                                   user_id: Union[int, str],
-                                   until_date: int = 0,
-                                   can_send_messages: bool = False,
-                                   can_send_media_messages: bool = False,
-                                   can_send_other_messages: bool = False,
-                                   can_add_web_page_previews: bool = False) -> bool:
+    async def restrict_chat_member(
+        self,
+        chat_id: Union[int, str],
+        user_id: Union[int, str],
+        until_date: int = 0,
+        can_send_messages: bool = False,
+        can_send_media_messages: bool = False,
+        can_send_other_messages: bool = False,
+        can_add_web_page_previews: bool = False,
+        can_send_polls: bool = False,
+        can_change_info: bool = False,
+        can_invite_users: bool = False,
+        can_pin_messages: bool = False
+    ) -> Chat:
         """Use this method to restrict a user in a supergroup. The bot must be an administrator in the supergroup for
         this to work and must have the appropriate admin rights. Pass True for all boolean parameters to lift
         restrictions from a user.
@@ -60,10 +67,22 @@ class RestrictChatMember(BaseClient):
                 implies can_send_media_messages.
 
             can_add_web_page_previews (``bool``, *optional*):
-                Pass True, if the user may add web page previews to their messages, implies can_send_media_messages
+                Pass True, if the user may add web page previews to their messages, implies can_send_media_messages.
+
+            can_send_polls (``bool``, *optional*):
+                Pass True, if the user can send polls, implies can_send_media_messages.
+
+            can_change_info (``bool``, *optional*):
+                Pass True, if the user can change the chat title, photo and other settings.
+
+            can_invite_users (``bool``, *optional*):
+                Pass True, if the user can invite new users to the chat.
+
+            can_pin_messages (``bool``, *optional*):
+                Pass True, if the user can pin messages.
 
         Returns:
-            True on success.
+            On success, a :obj:`Chat <pyrogram.Chat>` object is returned.
 
         Raises:
             :class:`Error <pyrogram.Error>` in case of a Telegram RPC error.
@@ -75,6 +94,10 @@ class RestrictChatMember(BaseClient):
         send_games = True
         send_inline = True
         embed_links = True
+        send_polls = True
+        change_info = True
+        invite_users = True
+        pin_messages = True
 
         if can_send_messages:
             send_messages = None
@@ -84,6 +107,7 @@ class RestrictChatMember(BaseClient):
             send_media = None
 
         if can_send_other_messages:
+            send_messages = None
             send_media = None
             send_stickers = None
             send_gifs = None
@@ -91,10 +115,24 @@ class RestrictChatMember(BaseClient):
             send_inline = None
 
         if can_add_web_page_previews:
+            send_messages = None
             send_media = None
             embed_links = None
 
-        await self.send(
+        if can_send_polls:
+            send_messages = None
+            send_polls = None
+
+        if can_change_info:
+            change_info = None
+
+        if can_invite_users:
+            invite_users = None
+
+        if can_pin_messages:
+            pin_messages = None
+
+        r = await self.send(
             functions.channels.EditBanned(
                 channel=await self.resolve_peer(chat_id),
                 user_id=await self.resolve_peer(user_id),
@@ -106,9 +144,13 @@ class RestrictChatMember(BaseClient):
                     send_gifs=send_gifs,
                     send_games=send_games,
                     send_inline=send_inline,
-                    embed_links=embed_links
+                    embed_links=embed_links,
+                    send_polls=send_polls,
+                    change_info=change_info,
+                    invite_users=invite_users,
+                    pin_messages=pin_messages
                 )
             )
         )
 
-        return True
+        return Chat._parse_chat(self, r.chats[0])
