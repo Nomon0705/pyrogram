@@ -33,7 +33,7 @@ class EditMessageText(BaseClient):
         disable_web_page_preview: bool = None,
         reply_markup: "pyrogram.InlineKeyboardMarkup" = None
     ) -> "pyrogram.Message":
-        """Edit text messages.
+        """Edit the text of messages.
 
         Parameters:
             chat_id (``int`` | ``str``):

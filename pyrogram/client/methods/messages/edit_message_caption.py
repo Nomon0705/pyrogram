@@ -19,7 +19,6 @@
 from typing import Union
 
 import pyrogram
-from pyrogram.api import functions, types
 from pyrogram.client.ext import BaseClient
 
 
@@ -32,7 +31,7 @@ class EditMessageCaption(BaseClient):
         parse_mode: str = "",
         reply_markup: "pyrogram.InlineKeyboardMarkup" = None
     ) -> "pyrogram.Message":
-        """Edit captions of messages.
+        """Edit the caption of media messages.
 
         Parameters:
             chat_id (``int`` | ``str``):
@@ -44,11 +43,11 @@ class EditMessageCaption(BaseClient):
                 Message identifier in the chat specified in chat_id.
 
             caption (``str``):
-                New caption of the message.
+                New caption of the media message.
 
             parse_mode (``str``, *optional*):
                 Pass "markdown" or "html" if you want Telegram apps to show bold, italic, fixed-width text or inline
-                URLs in your caption. Defaults to "markdown".
+                URLs in your message. Defaults to "markdown".
 
             reply_markup (:obj:`InlineKeyboardMarkup`, *optional*):
                 An InlineKeyboardMarkup object.
@@ -59,21 +58,10 @@ class EditMessageCaption(BaseClient):
         Raises:
             RPCError: In case of a Telegram RPC error.
         """
-        style = self.html if parse_mode.lower() == "html" else self.markdown
-
-        r = await self.send(
-            functions.messages.EditMessage(
-                peer=await self.resolve_peer(chat_id),
-                id=message_id,
-                reply_markup=reply_markup.write() if reply_markup else None,
-                **await style.parse(caption)
-            )
+        return await self.edit_message_text(
+            chat_id=chat_id,
+            message_id=message_id,
+            text=caption,
+            parse_mode=parse_mode,
+            reply_markup=reply_markup
         )
-
-        for i in r.updates:
-            if isinstance(i, (types.UpdateEditMessage, types.UpdateEditChannelMessage)):
-                return await pyrogram.Message._parse(
-                    self, i.message,
-                    {i.id: i for i in r.users},
-                    {i.id: i for i in r.chats}
-                )
