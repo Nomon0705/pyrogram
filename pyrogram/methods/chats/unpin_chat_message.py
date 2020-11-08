@@ -26,7 +26,7 @@ class UnpinChatMessage(Scaffold):
     async def unpin_chat_message(
         self,
         chat_id: Union[int, str],
-        message_id: int
+        message_id: int = 0
     ) -> bool:
         """Unpin a message in a group, channel or your own chat.
         You must be an administrator in the chat for this to work and must have the "can_pin_messages" admin
@@ -36,8 +36,9 @@ class UnpinChatMessage(Scaffold):
             chat_id (``int`` | ``str``):
                 Unique identifier (int) or username (str) of the target chat.
 
-            message_id (``int``):
+            message_id (``int``, *optional*):
                 Identifier of a message to unpin.
+                If not specified, the most recent pinned message (by sending date) will be unpinned.
 
         Returns:
             ``bool``: True on success.
